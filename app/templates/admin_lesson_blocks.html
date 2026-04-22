@@ -1,57 +1,124 @@
 {% extends "base.html" %}
 {% block title %}Блоки урока · {{ lesson.title }}{% endblock %}
 {% block content %}
-<h1 class="mb-2 text-xl font-semibold text-slate-900">Блоки урока</h1>
-<p class="mb-4 text-xs text-slate-500">
-  Курс: {{ lesson.module.course.title }} · Модуль: {{ lesson.module.title }} · Урок: {{ lesson.title }}
-</p>
+<div class="space-y-4">
 
-<div class="mb-4">
-  <a href="{{ url_for('admin.lesson_block_create', lesson_id=lesson.id) }}"
-     class="rounded-full bg-primary-600 px-4 py-2 text-xs font-medium text-white hover:bg-primary-700">
-    + Добавить блок
-  </a>
-</div>
-
-{% if blocks %}
-  <div class="space-y-3 text-sm">
-    {% for block in blocks %}
-      <div class="flex items-center justify-between rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-100">
-        <div class="text-xs">
-          <p class="font-medium text-slate-900">
-            {{ loop.index }}. [{{ block.block_type }}] {{ block.title or "(без заголовка)" }}
-          </p>
-          {% if block.block_type == 'text' or block.block_type == 'quote' %}
-            <p class="text-[11px] text-slate-500 line-clamp-2">
-              {{ block.text_content }}
-            </p>
-          {% elif block.block_type == 'video' %}
-            <p class="text-[11px] text-slate-500">
-              {% if block.video_source == 'upload' %}
-                Видео-файл: {{ block.video_file_path }}
-              {% else %}
-                Ссылка: {{ block.video_url }}
-              {% endif %}
-            </p>
-          {% elif block.block_type == 'image' %}
-            <p class="text-[11px] text-slate-500">
-              Картинка: {{ block.image_path }}
-            </p>
-          {% elif block.block_type == 'file' %}
-            <p class="text-[11px] text-slate-500">
-              Файл: {{ block.file_name }}
-            </p>
-          {% endif %}
-        </div>
-        <span class="rounded-full bg-slate-50 px-2 py-1 text-[11px] text-slate-500">
-          order: {{ block.order_index }}
-        </span>
-      </div>
-    {% endfor %}
+  <div>
+    <h1 class="font-display text-xl font-bold text-slate-900">Блоки урока</h1>
+    <p class="text-xs text-slate-500">
+      Курс: <span class="text-slate-700">{{ lesson.module.course.title }}</span>
+      · Модуль: <span class="text-slate-700">{{ lesson.module.title }}</span>
+      · Урок: <span class="text-slate-700">{{ lesson.title }}</span>
+    </p>
   </div>
-{% else %}
-  <p class="text-xs text-slate-500">
-    В этом уроке пока нет блоков. Нажмите «Добавить блок», чтобы создать текст, видео, картинку или документ.
-  </p>
-{% endif %}
+
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{{ url_for('admin.lesson_block_create', lesson_id=lesson.id) }}"
+       class="btn-brand">
+      + Добавить блок
+    </a>
+    <a href="{{ url_for('admin.lessons_list', module_id=lesson.module_id) }}"
+       class="btn-outline">
+      ← К урокам
+    </a>
+    {% if lesson.module.course and lesson.module.course.slug %}
+      <a href="{{ url_for('courses.lesson_view', slug=lesson.module.course.slug, lesson_id=lesson.id) }}"
+         target="_blank"
+         class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100">
+        👁 Посмотреть урок
+      </a>
+    {% endif %}
+  </div>
+
+  {% if blocks %}
+    <div class="space-y-3">
+      {% for block in blocks %}
+        {% set type_label = {
+          'text': '📝 Текст',
+          'video': '🎬 Видео',
+          'image': '🖼 Изображение',
+          'file': '📎 Файл',
+          'quote': '❝ Цитата'
+        } %}
+        <div class="rounded-3xl bg-white p-4 shadow-card ring-1 ring-slate-100">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="mb-1 flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="rounded-full bg-primary-50 px-2.5 py-1 font-medium text-primary-700">
+                  {{ type_label.get(block.block_type, block.block_type) }}
+                </span>
+                <span class="rounded-full bg-slate-50 px-2 py-1 text-slate-500">
+                  порядок: {{ block.order_index }}
+                </span>
+              </div>
+              <p class="font-display text-sm font-semibold text-slate-900">
+                {{ loop.index }}. {{ block.title or '(без заголовка)' }}
+              </p>
+              {% if block.block_type in ['text', 'quote'] %}
+                <p class="mt-1 text-[11px] text-slate-500 line-clamp-3 whitespace-pre-wrap">
+                  {{ block.text_content }}
+                </p>
+              {% elif block.block_type == 'video' %}
+                <p class="mt-1 text-[11px] text-slate-500 break-all">
+                  {% if block.video_source == 'upload' and block.video_file_path %}
+                    🎬 Загружен файл: <span class="font-mono">{{ block.video_file_path.split('/')[-1] }}</span>
+                  {% elif block.video_url %}
+                    🔗 Ссылка: <span class="font-mono">{{ block.video_url }}</span>
+                  {% else %}
+                    Видео пока не настроено
+                  {% endif %}
+                </p>
+              {% elif block.block_type == 'image' %}
+                {% if block.image_path %}
+                  <img src="{{ url_for('uploaded_file', filename=block.image_path) }}"
+                       class="mt-2 max-h-32 rounded-lg ring-1 ring-slate-200">
+                {% else %}
+                  <p class="mt-1 text-[11px] text-slate-500">Изображение ещё не загружено.</p>
+                {% endif %}
+              {% elif block.block_type == 'file' %}
+                {% if block.file_path %}
+                  <p class="mt-1 text-[11px] text-slate-500">
+                    📎 Файл:
+                    <a class="underline" target="_blank"
+                       href="{{ url_for('uploaded_file', filename=block.file_path) }}">
+                      {{ block.file_name or block.file_path.split('/')[-1] }}
+                    </a>
+                  </p>
+                {% else %}
+                  <p class="mt-1 text-[11px] text-slate-500">Файл ещё не загружен.</p>
+                {% endif %}
+              {% endif %}
+            </div>
+
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <a href="{{ url_for('admin.lesson_block_edit', block_id=block.id) }}"
+                 class="rounded-full bg-primary-50 px-3 py-1.5 text-[11px] font-medium text-primary-700 hover:bg-primary-100">
+                Редактировать
+              </a>
+              <form method="post" action="{{ url_for('admin.lesson_block_delete', block_id=block.id) }}"
+                    onsubmit="return confirm('Удалить этот блок?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        class="rounded-full bg-red-50 px-3 py-1.5 text-[11px] font-medium text-red-600 hover:bg-red-100">
+                  Удалить
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
+      <p class="font-medium text-slate-700">Пока нет блоков</p>
+      <p class="mt-1 text-xs text-slate-500 max-w-md mx-auto">
+        Добавьте текст, видео (ссылкой или загрузкой файла), изображения, PDF/DOCX/PPTX и другие материалы к этому уроку.
+      </p>
+      <a href="{{ url_for('admin.lesson_block_create', lesson_id=lesson.id) }}"
+         class="btn-brand mt-4">
+        + Добавить первый блок
+      </a>
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

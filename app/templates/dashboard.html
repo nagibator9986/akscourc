@@ -1,78 +1,118 @@
 {% extends "base.html" %}
-{% block title %}Личный кабинет · Caspian College Lerna{% endblock %}
+{% block title %}Личный кабинет · Aksim Cources{% endblock %}
 {% block content %}
-<h1 class="mb-3 text-2xl font-semibold text-slate-900">Личный кабинет</h1>
-<p class="mb-6 text-sm text-slate-500">
-  Здесь вы видите свои активные курсы, прогресс обучения и полученные сертификаты.
-</p>
+
+<section class="mb-6 rounded-3xl bg-brand-ink p-6 text-white shadow-glow md:p-8">
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="text-[11px] uppercase tracking-wide text-white/70">Личный кабинет</p>
+      <h1 class="font-display text-2xl font-bold md:text-3xl">
+        Привет, {{ (current_user.full_name or current_user.email).split()[0] }} 👋
+      </h1>
+      <p class="mt-1 text-sm text-white/80">
+        Ваши активные курсы, прогресс обучения и полученные сертификаты.
+      </p>
+    </div>
+    <a href="{{ url_for('main.courses_list') }}"
+       class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-primary-700 shadow-md hover:-translate-y-0.5 transition">
+      Каталог курсов →
+    </a>
+  </div>
+</section>
 
 <div class="grid gap-6 md:grid-cols-[2fr,1.2fr]">
   <!-- Мои курсы -->
-  <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+  <section class="rounded-3xl bg-white p-5 shadow-card ring-1 ring-slate-100">
     <div class="mb-4 flex items-center justify-between">
       <div>
-        <h2 class="text-sm font-semibold text-slate-900">Мои курсы</h2>
+        <h2 class="font-display text-lg font-semibold text-slate-900">Мои курсы</h2>
         <p class="text-xs text-slate-500">Все курсы, на которые вы записаны.</p>
       </div>
-      <a href="{{ url_for('main.courses_list') }}" class="text-xs font-medium text-primary-600 hover:text-primary-700">
-        Каталог курсов →
-      </a>
     </div>
 
     {% if user_courses %}
       <div class="space-y-3 text-sm">
         {% for uc in user_courses %}
-          <div class="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-            <div>
-              <p class="text-sm font-medium text-slate-900">{{ uc.course.title }}</p>
-              <p class="text-xs text-slate-500">
-                Статус:
-                <span class="font-medium">
-                  {% if uc.status == 'enrolled' %} ещё не начат
-                  {% elif uc.status == 'in_progress' %} в процессе
-                  {% elif uc.status == 'completed' %} завершен
-                  {% else %} {{ uc.status }}
-                  {% endif %}
-                </span>
-                • Прогресс: {{ uc.progress_percent }}%
+          <div class="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:bg-white hover:shadow-sm">
+            <div class="min-w-0 flex-1">
+              <p class="font-display text-sm font-semibold text-slate-900 line-clamp-1">
+                {{ uc.course.title }}
               </p>
+              <p class="mt-1 text-[11px] text-slate-500">
+                Статус:
+                <span class="font-medium
+                  {% if uc.status == 'completed' %}text-emerald-600
+                  {% elif uc.status == 'in_progress' %}text-sky-600
+                  {% else %}text-slate-600{% endif %}">
+                  {% if uc.status == 'enrolled' %}ещё не начат
+                  {% elif uc.status == 'in_progress' %}в процессе
+                  {% elif uc.status == 'completed' %}завершён
+                  {% else %}{{ uc.status }}{% endif %}
+                </span>
+              </p>
+              <div class="mt-2">
+                <div class="mb-0.5 flex justify-between text-[10px] text-slate-500">
+                  <span>Прогресс</span>
+                  <span>{{ uc.progress_percent }}%</span>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-slate-200">
+                  <div class="h-full rounded-full bg-brand-gradient"
+                       style="width: {{ uc.progress_percent or 0 }}%;"></div>
+                </div>
+              </div>
             </div>
             <a href="{{ url_for('courses.course_learn', slug=uc.course.slug) }}"
-               class="rounded-full bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-700">
-              Открыть
+               class="inline-flex items-center gap-1 rounded-full bg-primary-600 px-4 py-2 text-xs font-medium text-white hover:bg-primary-700">
+              Открыть →
             </a>
           </div>
         {% endfor %}
       </div>
     {% else %}
-      <p class="text-xs text-slate-500">Вы ещё не записаны ни на один курс.</p>
+      <div class="rounded-2xl border border-dashed border-slate-200 p-6 text-center">
+        <p class="font-medium text-slate-700">Вы ещё не записаны ни на один курс</p>
+        <p class="mt-1 text-xs text-slate-500">Откройте каталог и выберите первый курс для обучения.</p>
+        <a href="{{ url_for('main.courses_list') }}"
+           class="btn-brand mt-4">
+          Смотреть курсы →
+        </a>
+      </div>
     {% endif %}
   </section>
 
   <!-- Сертификаты -->
-  <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+  <section class="rounded-3xl bg-white p-5 shadow-card ring-1 ring-slate-100">
     <div class="mb-4">
-      <h2 class="text-sm font-semibold text-slate-900">Сертификаты</h2>
+      <h2 class="font-display text-lg font-semibold text-slate-900">Сертификаты</h2>
       <p class="text-xs text-slate-500">Подтверждения завершения курсов.</p>
     </div>
 
     {% if certificates %}
       <ul class="space-y-3 text-xs">
         {% for c in certificates %}
-          <li class="flex items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-emerald-800">
-            <div>
-              <p class="font-medium">{{ c.course.title }}</p>
-              <p class="text-[11px]">Выдан: {{ c.issue_date.strftime('%d.%m.%Y') }} · Код: {{ c.certificate_code }}</p>
+          <li class="flex items-start justify-between gap-2 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-emerald-900">
+            <div class="min-w-0">
+              <p class="font-medium line-clamp-1">{{ c.course.title }}</p>
+              <p class="text-[11px] opacity-80">
+                Выдан: {{ c.issue_date.strftime('%d.%m.%Y') if c.issue_date else '—' }}
+              </p>
+              <p class="text-[10px] font-mono opacity-70 truncate">{{ c.certificate_code }}</p>
             </div>
-            <a href="{{ url_for('courses.certificate_view', cert_id=c.id) }}"
-               class="text-[11px] font-medium underline decoration-emerald-400">
-              Открыть
-            </a>
+            <div class="flex shrink-0 flex-col items-end gap-1">
+              <a href="{{ url_for('courses.certificate_view', cert_id=c.id) }}"
+                 class="text-[11px] font-medium underline decoration-emerald-400">Открыть</a>
+              <a href="{{ url_for('courses.certificate_pdf', cert_id=c.id) }}"
+                 class="text-[11px] font-medium text-emerald-700 underline decoration-emerald-300">PDF</a>
+            </div>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="text-xs text-slate-500">Сертификатов пока нет. Завершите курс, чтобы получить первый.</p>
+      <div class="rounded-2xl border border-dashed border-slate-200 p-4 text-center">
+        <p class="text-sm">🎓</p>
+        <p class="mt-1 text-xs font-medium text-slate-700">Сертификатов пока нет</p>
+        <p class="text-[11px] text-slate-500">Завершите курс и сдайте финальный тест.</p>
+      </div>
     {% endif %}
   </section>
 </div>

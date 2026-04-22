@@ -1,58 +1,100 @@
 {% extends "base.html" %}
-{% block title %}Регистрация · Caspian College Lerna{% endblock %}
+{% block title %}Регистрация · Aksim Cources{% endblock %}
 {% block content %}
 <div class="flex items-center justify-center py-10">
-  <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-    <h2 class="mb-1 text-xl font-semibold text-slate-900">Создать аккаунт</h2>
-    <p class="mb-5 text-xs text-slate-500">
-      Один аккаунт — и вы можете и проходить курсы, и создавать свои (через роль администратора).
-    </p>
+  <div class="grid w-full max-w-4xl gap-0 overflow-hidden rounded-[32px] bg-white shadow-card ring-1 ring-slate-100 md:grid-cols-[1.1fr,1fr]">
 
-    <form method="post" class="space-y-4 text-sm">
-      {{ form.hidden_tag() }}
+    <!-- Форма регистрации -->
+    <div class="p-6 md:p-8">
+      <h2 class="font-display text-2xl font-bold text-slate-900">Создайте аккаунт</h2>
+      <p class="mt-1 mb-6 text-xs text-slate-500">
+        Один аккаунт — и вы можете проходить любые курсы и получать сертификаты.
+      </p>
 
-      <div>
-        {{ form.full_name.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-        {{ form.full_name(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-        {% for error in form.full_name.errors %}
-          <p class="mt-1 text-xs text-red-500">{{ error }}</p>
-        {% endfor %}
-      </div>
+      <form method="post" class="space-y-4 text-sm">
+        {{ form.hidden_tag() }}
 
-      <div>
-        {{ form.email.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-        {{ form.email(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-        {% for error in form.email.errors %}
-          <p class="mt-1 text-xs text-red-500">{{ error }}</p>
-        {% endfor %}
-      </div>
+        <div>
+          {{ form.full_name.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+          {{ form.full_name(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
+          {% for error in form.full_name.errors %}
+            <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+          {% endfor %}
+        </div>
 
-      <div>
-        {{ form.password.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-        {{ form.password(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-        {% for error in form.password.errors %}
-          <p class="mt-1 text-xs text-red-500">{{ error }}</p>
-        {% endfor %}
-      </div>
+        <div>
+          {{ form.email.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+          {{ form.email(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
+          {% for error in form.email.errors %}
+            <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+          {% endfor %}
+        </div>
 
-      <div>
-        {{ form.password2.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-        {{ form.password2(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-        {% for error in form.password2.errors %}
-          <p class="mt-1 text-xs text-red-500">{{ error }}</p>
-        {% endfor %}
-      </div>
+        <div class="grid gap-3 md:grid-cols-2">
+          <div>
+            {{ form.password.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+            {{ form.password(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
+            {% for error in form.password.errors %}
+              <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+            {% endfor %}
+          </div>
 
-      <div class="flex items-center justify-between text-xs text-slate-500">
-        <span>Уже есть аккаунт?
+          <div>
+            {{ form.password2.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+            {{ form.password2(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
+            {% for error in form.password2.errors %}
+              <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn-brand w-full justify-center">
+          Зарегистрироваться →
+        </button>
+
+        <p class="pt-2 text-center text-xs text-slate-500">
+          Уже есть аккаунт?
           <a href="{{ url_for('auth.login') }}" class="font-medium text-primary-600 hover:text-primary-700">
             Войти
           </a>
-        </span>
+        </p>
+      </form>
+    </div>
+
+    <!-- Декоративная панель -->
+    <div class="relative hidden bg-brand-ink p-8 text-white md:flex md:flex-col">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+        <div class="absolute -top-16 -right-16 h-60 w-60 rounded-full bg-accent-500/30 blur-3xl"></div>
+        <div class="absolute -bottom-20 -left-16 h-60 w-60 rounded-full bg-primary-500/40 blur-3xl"></div>
+      </div>
+      <div class="relative flex items-center gap-2">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur">
+          <span class="font-display text-lg font-bold">A</span>
+        </div>
+        <div class="leading-tight">
+          <p class="font-display text-base font-bold">Aksim Cources</p>
+          <p class="text-[11px] text-white/70">онлайн-платформа обучения</p>
+        </div>
       </div>
 
-      {{ form.submit(class="w-full rounded-xl bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700") }}
-    </form>
+      <div class="relative mt-auto space-y-4">
+        <h3 class="font-display text-2xl font-bold">Ваши новые навыки — в одном месте</h3>
+        <ul class="space-y-2 text-xs text-white/80">
+          <li class="flex items-start gap-2">
+            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            Курсы по ИИ и цифровым технологиям
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+            Видео, PDF, тесты — всё в браузере
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-primary-300"></span>
+            Сертификаты после курсов с уникальным кодом
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

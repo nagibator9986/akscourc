@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Курс · форма{% endblock %}
 {% block content %}
-<h1 class="mb-3 text-xl font-semibold text-slate-900">
+<h1 class="mb-3 font-display text-xl font-bold text-slate-900">
   {% if course %}Редактирование курса{% else %}Новый курс{% endif %}
 </h1>
 
-<form method="post" class="space-y-4 max-w-2xl rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+<form method="post" class="space-y-4 max-w-3xl rounded-3xl bg-white p-5 md:p-6 shadow-card ring-1 ring-slate-100">
   {{ form.hidden_tag() }}
 
   <div class="grid gap-4 md:grid-cols-2">
@@ -50,6 +50,12 @@
     </div>
   </div>
 
+  <div>
+    {{ form.estimated_duration_minutes.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+    {{ form.estimated_duration_minutes(class="w-40 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs") }}
+    <p class="mt-1 text-[11px] text-slate-500">Число в минутах. Например, 48 часов = 2880 минут.</p>
+  </div>
+
   <div class="grid gap-4 md:grid-cols-2">
     <div>
       {{ form.requirements.label(class="block text-xs font-medium text-slate-600 mb-1") }}
@@ -72,6 +78,9 @@
     </label>
   </div>
 
-  {{ form.submit(class="rounded-full bg-primary-600 px-4 py-2 text-xs font-medium text-white hover:bg-primary-700") }}
+  <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+    {{ form.submit(class="btn-brand") }}
+    <a href="{{ url_for('admin.courses_list') }}" class="text-xs text-slate-500 hover:text-slate-700">Отмена</a>
+  </div>
 </form>
 {% endblock %}

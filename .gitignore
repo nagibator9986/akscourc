@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+
+# Virtual env
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Flask
+instance/
+
+# Загруженный пользователями контент (хранится на сервере, не в репозитории)
+uploads/
+
+# Локальные секреты
+.env

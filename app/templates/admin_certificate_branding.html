@@ -44,7 +44,7 @@
             </label>
             {{ form.company_name(
               class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100",
-              placeholder='Например: ИП "Illuminart"'
+              placeholder='Например: Aksim Cources'
             ) }}
             {% for error in form.company_name.errors %}
               <p class="mt-1 text-[11px] text-red-500">{{ error }}</p>
@@ -57,7 +57,7 @@
             </label>
             {{ form.company_subtitle(
               class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100",
-              placeholder="Образовательная платформа Caspian Lerna"
+              placeholder="Образовательная платформа Aksim Cources"
             ) }}
             {% for error in form.company_subtitle.errors %}
               <p class="mt-1 text-[11px] text-red-500">{{ error }}</p>

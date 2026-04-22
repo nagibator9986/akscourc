@@ -1,7 +1,102 @@
-body {
-    background-color: #f8f9fa;
+/* ===========================
+   Aksim Cources · глобальные стили
+   =========================== */
+
+:root {
+  --brand-primary: #3f66f5;
+  --brand-accent: #0ea5e9;
+  --brand-ink: #0b1437;
 }
 
-.navbar-brand {
-    font-weight: bold;
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-feature-settings: "cv11", "ss01", "ss03";
+}
+
+/* Глобальные ссылки в тексте контента внутри .prose */
+.prose a {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose a:hover { color: var(--brand-accent); }
+
+/* Кастомные скроллбары */
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(63, 102, 245, 0.25);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(63, 102, 245, 0.45);
+}
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Flash message стили */
+.flash { border: 1px solid transparent; }
+.flash-info    { background: #eef4ff; border-color: #c8d8ff; color: #22357a; }
+.flash-success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.flash-warning { background: #fffbeb; border-color: #fde68a; color: #854d0e; }
+.flash-danger  { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+/* Плавные появления карточек */
+.card-hover {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -20px rgba(15,23,42,0.18);
+}
+
+/* Кнопки и ссылки в admin — хорошее ощущение фокуса */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(63, 102, 245, 0.45);
+  outline-offset: 2px;
+}
+
+/* Брендовая «кнопка» */
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #3f66f5, #0ea5e9);
+  box-shadow: 0 12px 30px -12px rgba(63,102,245,0.55);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn-brand:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 500;
+  color: #1e293b;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  transition: background .15s ease;
+}
+.btn-outline:hover { background: #f8fafc; }
+
+/* Печать сертификата */
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: white !important; }
 }

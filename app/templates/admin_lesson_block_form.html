@@ -1,59 +1,146 @@
 {% extends "base.html" %}
-{% block title %}Новый блок урока{% endblock %}
+{% block title %}{% if block %}Редактирование блока{% else %}Новый блок урока{% endif %}{% endblock %}
 {% block content %}
-<h1 class="mb-2 text-xl font-semibold text-slate-900">Новый блок урока</h1>
-<p class="mb-4 text-xs text-slate-500">
-  Курс: {{ lesson.module.course.title }} · Модуль: {{ lesson.module.title }} · Урок: {{ lesson.title }}
-</p>
-
-<form method="post" enctype="multipart/form-data" class="space-y-4 max-w-xl bg-white p-5 rounded-3xl shadow-sm ring-1 ring-slate-100">
-  {{ form.hidden_tag() }}
-
+<div class="space-y-4">
   <div>
-    {{ form.block_type.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-    {{ form.block_type(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-  </div>
-
-  <div>
-    {{ form.title.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-    {{ form.title(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-  </div>
-
-  <div>
-    {{ form.text_content.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-    {{ form.text_content(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs h-24 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-    <p class="mt-1 text-[11px] text-slate-400">
-      Для типов «Текст» и «Цитата» используется это поле. Для других можно оставить пустым.
+    <h1 class="font-display text-xl font-bold text-slate-900">
+      {% if block %}Редактирование блока урока{% else %}Новый блок урока{% endif %}
+    </h1>
+    <p class="text-xs text-slate-500">
+      Курс: <span class="text-slate-700">{{ lesson.module.course.title }}</span>
+      · Модуль: <span class="text-slate-700">{{ lesson.module.title }}</span>
+      · Урок: <span class="text-slate-700">{{ lesson.title }}</span>
     </p>
   </div>
 
-  <div>
-    {{ form.video_url.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-    {{ form.video_url(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-    <p class="mt-1 text-[11px] text-slate-400">
-      Для типа «Видео» можно указать ссылку (YouTube). Если хотите загрузить файл — используйте поле ниже.
-    </p>
-  </div>
+  <form id="block-form" method="post" enctype="multipart/form-data"
+        class="space-y-5 max-w-2xl bg-white p-5 md:p-6 rounded-3xl shadow-card ring-1 ring-slate-100">
+    {{ form.hidden_tag() }}
 
-  <div>
-    <label class="block text-xs font-medium text-slate-600 mb-1">Файл (видео/картинка/документ)</label>
-    <input type="file" name="upload_file"
-           class="block w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800">
-    <p class="mt-1 text-[11px] text-slate-400">
-      В зависимости от типа блока: видео-файл, изображение или документ (pdf, docx и т.п.).
-    </p>
-  </div>
+    <!-- Тип блока -->
+    <div>
+      {{ form.block_type.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+      {{ form.block_type(id="block-type-select", class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
+      <p class="mt-1 text-[11px] text-slate-500">
+        Выберите тип блока — ниже появятся только нужные поля.
+      </p>
+    </div>
 
-  <div>
-    {{ form.order_index.label(class="block text-xs font-medium text-slate-600 mb-1") }}
-    {{ form.order_index(class="w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
-  </div>
+    <!-- Заголовок (для всех) -->
+    <div>
+      {{ form.title.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+      {{ form.title(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100") }}
+    </div>
 
-  <div>
-    {{ form.submit(class="rounded-full bg-primary-600 px-4 py-2 text-xs font-medium text-white hover:bg-primary-700") }}
-    <a href="{{ url_for('admin.lesson_blocks_list', lesson_id=lesson.id) }}" class="ml-2 text-xs text-slate-500 hover:text-slate-700">
-      Отмена
-    </a>
-  </div>
-</form>
+    <!-- Порядок -->
+    <div>
+      {{ form.order_index.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+      {{ form.order_index(class="w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs") }}
+    </div>
+
+    <!-- ТЕКСТ / ЦИТАТА -->
+    <div data-block-for="text,quote" class="space-y-1">
+      {{ form.text_content.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+      {{ form.text_content(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm h-40 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100", placeholder="Введите текст урока или цитату...") }}
+    </div>
+
+    <!-- ВИДЕО -->
+    <div data-block-for="video" class="space-y-3">
+      <div>
+        {{ form.video_url.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+        {{ form.video_url(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-100", placeholder="https://www.youtube.com/watch?v=...") }}
+        <p class="mt-1 text-[11px] text-slate-500">
+          Можно вставить обычную ссылку YouTube / Vimeo — система сама преобразует её в embed.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-3">
+        <label class="block text-xs font-medium text-slate-600 mb-1">{{ form.video_upload.label.text }}</label>
+        {{ form.video_upload(class="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary-600 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-primary-700") }}
+        {% if block and block.video_source == 'upload' and block.video_file_path %}
+          <p class="mt-2 text-[11px] text-slate-600">
+            Сейчас загружено: <span class="font-mono">{{ block.video_file_path.split('/')[-1] }}</span>
+          </p>
+          <video src="{{ url_for('uploaded_file', filename=block.video_file_path) }}" controls class="mt-2 w-full max-h-64 rounded-lg bg-black"></video>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ИЗОБРАЖЕНИЕ -->
+    <div data-block-for="image" class="space-y-3">
+      <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-3">
+        <label class="block text-xs font-medium text-slate-600 mb-1">{{ form.image_upload.label.text }}</label>
+        {{ form.image_upload(class="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary-600 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-primary-700") }}
+        {% if block and block.image_path %}
+          <p class="mt-2 text-[11px] text-slate-600">Текущее изображение:</p>
+          <img src="{{ url_for('uploaded_file', filename=block.image_path) }}"
+               class="mt-1 max-h-56 rounded-lg ring-1 ring-slate-200">
+        {% endif %}
+      </div>
+
+      <div>
+        {{ form.alt_text.label(class="block text-xs font-medium text-slate-600 mb-1") }}
+        {{ form.alt_text(class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs") }}
+      </div>
+    </div>
+
+    <!-- ФАЙЛ / ДОКУМЕНТ -->
+    <div data-block-for="file" class="space-y-3">
+      <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-3">
+        <label class="block text-xs font-medium text-slate-600 mb-1">{{ form.file_upload.label.text }}</label>
+        {{ form.file_upload(class="block w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary-600 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-primary-700") }}
+        <p class="mt-2 text-[11px] text-slate-500">
+          Поддерживаются: PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, CSV, TXT, ZIP/RAR/7z, MP3/WAV/OGG, PNG/JPG.
+        </p>
+        {% if block and block.file_path %}
+          <p class="mt-2 text-[11px] text-slate-600">
+            Текущий файл:
+            <a class="underline" href="{{ url_for('uploaded_file', filename=block.file_path) }}" target="_blank">
+              {{ block.file_name or block.file_path.split('/')[-1] }}
+            </a>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+      {{ form.submit(class="btn-brand") }}
+      <a href="{{ url_for('admin.lesson_blocks_list', lesson_id=lesson.id) }}"
+         class="text-xs text-slate-500 hover:text-slate-700">
+        Отмена
+      </a>
+      {% if block %}
+        <form method="post" action="{{ url_for('admin.lesson_block_delete', block_id=block.id) }}"
+              onsubmit="return confirm('Удалить этот блок? Файлы будут также удалены.');"
+              class="ml-auto">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="rounded-full bg-red-50 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-100">
+            🗑 Удалить блок
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<script>
+(function() {
+  const select = document.getElementById('block-type-select');
+  const sections = document.querySelectorAll('[data-block-for]');
+
+  function update() {
+    const value = select.value;
+    sections.forEach(el => {
+      const types = (el.dataset.blockFor || '').split(',');
+      el.style.display = types.includes(value) ? '' : 'none';
+    });
+  }
+
+  if (select) {
+    select.addEventListener('change', update);
+    update();
+  }
+})();
+</script>
 {% endblock %}

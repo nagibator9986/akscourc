@@ -1,6 +1,20 @@
 {% extends "base.html" %}
 {% block title %}{{ lesson.title }} · {{ course.title }}{% endblock %}
 
+{% macro file_icon(ext) -%}
+  {%- set ext = (ext or '')|lower -%}
+  {%- if ext in ['pdf'] -%}📕
+  {%- elif ext in ['doc','docx'] -%}📘
+  {%- elif ext in ['ppt','pptx'] -%}📊
+  {%- elif ext in ['xls','xlsx','csv'] -%}📗
+  {%- elif ext in ['zip','rar','7z'] -%}🗜
+  {%- elif ext in ['mp3','wav','ogg'] -%}🎵
+  {%- elif ext in ['mp4','mov','avi','webm','mkv'] -%}🎬
+  {%- elif ext in ['png','jpg','jpeg','gif','webp','svg'] -%}🖼
+  {%- else -%}📎
+  {%- endif -%}
+{%- endmacro %}
+
 {% block content %}
 <div class="space-y-6">
 
@@ -14,7 +28,7 @@
       {{ course.title }}
     </a>
     <span class="mx-1 text-slate-400">/</span>
-    <span class="text-slate-400">Урок</span>
+    <span class="text-slate-400">{{ lesson.title }}</span>
   </nav>
 
   <div class="grid gap-6 md:grid-cols-[minmax(0,2fr),minmax(260px,1fr)]">
@@ -24,17 +38,26 @@
 
       <!-- Заголовок урока -->
       <header class="rounded-3xl bg-white/80 p-5 shadow-sm ring-1 ring-slate-100">
-        <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">
-          Урок курса «{{ course.title }}»
-        </p>
-        <h1 class="text-xl md:text-2xl font-semibold text-slate-900 mb-2">
-          {{ lesson.title }}
-        </h1>
-        {% if lesson.summary %}
-          <p class="text-sm text-slate-600">
-            {{ lesson.summary }}
-          </p>
-        {% endif %}
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">
+              Урок курса «{{ course.title }}»
+            </p>
+            <h1 class="text-xl md:text-2xl font-semibold text-slate-900 mb-2">
+              {{ lesson.title }}
+            </h1>
+            {% if lesson.summary %}
+              <p class="text-sm text-slate-600 max-w-2xl">
+                {{ lesson.summary }}
+              </p>
+            {% endif %}
+          </div>
+          {% if is_completed %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200">
+              ✅ Урок пройден
+            </span>
+          {% endif %}
+        </div>
       </header>
 
       <!-- Контент урока: блоки -->
@@ -44,33 +67,46 @@
 
             {% for block in blocks %}
               {% if block.block_type == 'text' %}
-                <!-- Текстовый блок -->
-                <article class="border-l-2 border-primary-100 pl-4">
+                <article class="border-l-2 border-primary-200 pl-4">
                   {% if block.title %}
                     <h2 class="mb-2 text-sm font-semibold text-slate-900">
                       {{ block.title }}
                     </h2>
                   {% endif %}
-                  <div class="text-[13px] leading-relaxed text-slate-700 space-y-3">
-                    {{ block.text_content | replace('\n\n', '</p><p>') | replace('\n', '<br>') | safe
-                    }}
-                  </div>
+                  <div class="prose prose-sm max-w-none text-[13px] leading-relaxed text-slate-700 space-y-3 whitespace-pre-wrap">{{ block.text_content or '' }}</div>
                 </article>
 
+              {% elif block.block_type == 'quote' %}
+                <blockquote class="rounded-2xl border-l-4 border-primary-400 bg-primary-50/50 px-4 py-3">
+                  {% if block.title %}
+                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-primary-600">
+                      {{ block.title }}
+                    </p>
+                  {% endif %}
+                  <p class="text-sm italic text-slate-800 whitespace-pre-wrap">
+                    {{ block.text_content or '' }}
+                  </p>
+                </blockquote>
+
               {% elif block.block_type == 'video' %}
-                <!-- Видеоблок -->
                 <section class="space-y-2">
                   {% if block.title %}
                     <h2 class="text-sm font-semibold text-slate-900">
                       {{ block.title }}
                     </h2>
                   {% endif %}
-                  {% if block.video_url %}
+                  {% if block.video_source == 'upload' and block.video_file_path %}
+                    <div class="overflow-hidden rounded-2xl bg-slate-900/90 shadow-inner">
+                      <video controls class="w-full max-h-[520px] bg-black"
+                             src="{{ url_for('uploaded_file', filename=block.video_file_path) }}"></video>
+                    </div>
+                  {% elif block.video_url %}
                     <div class="overflow-hidden rounded-2xl bg-slate-900/90 shadow-inner">
                       <div class="relative w-full" style="padding-top: 56.25%;">
                         <iframe
                           src="{{ block.video_url }}"
                           class="absolute inset-0 h-full w-full border-0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowfullscreen
                           loading="lazy">
                         </iframe>
@@ -78,48 +114,75 @@
                     </div>
                   {% else %}
                     <p class="text-xs text-slate-500">
-                      Видео не настроено для этого блока.
+                      Видео ещё не настроено для этого блока.
                     </p>
                   {% endif %}
                 </section>
 
-              {% elif block.block_type == 'image' and block.image_url %}
-                <!-- Изображение -->
+              {% elif block.block_type == 'image' %}
                 <figure class="space-y-2">
                   {% if block.title %}
                     <figcaption class="text-xs font-medium text-slate-700">
                       {{ block.title }}
                     </figcaption>
                   {% endif %}
-                  <div class="overflow-hidden rounded-2xl bg-slate-100">
-                    <img src="{{ block.image_url }}"
-                         alt="{{ block.title or lesson.title }}"
-                         class="w-full max-h-[480px] object-contain">
-                  </div>
+                  {% if block.image_path %}
+                    <div class="overflow-hidden rounded-2xl bg-slate-100">
+                      <img src="{{ url_for('uploaded_file', filename=block.image_path) }}"
+                           alt="{{ block.alt_text or block.title or lesson.title }}"
+                           class="w-full max-h-[480px] object-contain">
+                    </div>
+                  {% else %}
+                    <p class="text-xs text-slate-500">Изображение не загружено.</p>
+                  {% endif %}
                 </figure>
 
-              {% elif block.block_type == 'file' and block.file_url %}
-                <!-- Прикреплённый файл -->
-                <div class="rounded-2xl bg-slate-50 px-4 py-3 text-xs text-slate-700 flex items-center justify-between">
-                  <div>
-                    <p class="font-medium text-slate-900">
-                      {{ block.title or 'Дополнительный материал' }}
-                    </p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
-                      Файл для скачивания: презентация, методичка или другая инструкция.
-                    </p>
+              {% elif block.block_type == 'file' and block.file_path %}
+                {% set fname = block.file_name or block.file_path.split('/')[-1] %}
+                {% set ext = (fname.rsplit('.', 1)[1] if '.' in fname else '')|lower %}
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+                  <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="text-2xl shrink-0">{{ file_icon(ext) }}</div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium text-slate-900 truncate">
+                        {{ block.title or fname }}
+                      </p>
+                      <p class="text-[11px] text-slate-500 truncate">
+                        Файл: {{ fname }} · формат {{ ext|upper or '—' }}
+                      </p>
+                    </div>
                   </div>
-                  <a href="{{ block.file_url }}"
-                     target="_blank"
-                     class="inline-flex items-center gap-1 rounded-full bg-primary-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-primary-700">
-                    ⬇ Скачать
-                  </a>
+                  <div class="flex gap-2">
+                    {% if ext == 'pdf' %}
+                      <a href="{{ url_for('uploaded_file', filename=block.file_path) }}"
+                         target="_blank" rel="noopener"
+                         class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50">
+                        👁 Открыть
+                      </a>
+                    {% endif %}
+                    <a href="{{ url_for('uploaded_file', filename=block.file_path) }}"
+                       download
+                       class="inline-flex items-center gap-1 rounded-full bg-primary-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-primary-700">
+                      ⬇ Скачать
+                    </a>
+                  </div>
                 </div>
+                {% if ext == 'pdf' %}
+                  <div class="overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
+                    <iframe src="{{ url_for('uploaded_file', filename=block.file_path) }}"
+                            class="w-full" style="height: 520px;"></iframe>
+                  </div>
+                {% elif ext in ['png','jpg','jpeg','gif','webp','svg'] %}
+                  <div class="overflow-hidden rounded-2xl bg-slate-100">
+                    <img src="{{ url_for('uploaded_file', filename=block.file_path) }}"
+                         alt="{{ block.title or fname }}"
+                         class="w-full max-h-[520px] object-contain">
+                  </div>
+                {% endif %}
 
               {% else %}
-                <!-- На всякий случай для неизвестных типов -->
                 <div class="rounded-2xl bg-amber-50 px-4 py-3 text-[11px] text-amber-800">
-                  Неизвестный тип блока или не заполнены данные для блока «{{ block.title or 'Без названия' }}».
+                  Данные для блока «{{ block.title or 'Без названия' }}» ещё не заполнены.
                 </div>
               {% endif %}
             {% endfor %}
@@ -132,22 +195,48 @@
         {% endif %}
       </div>
 
+      <!-- Навигация по урокам -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        {% if prev_lesson %}
+          <a href="{{ url_for('courses.lesson_view', slug=course.slug, lesson_id=prev_lesson.id) }}"
+             class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            ← {{ prev_lesson.title|truncate(40, true) }}
+          </a>
+        {% else %}
+          <span></span>
+        {% endif %}
+
+        {% if next_lesson %}
+          <a href="{{ url_for('courses.lesson_view', slug=course.slug, lesson_id=next_lesson.id) }}"
+             class="inline-flex items-center gap-2 rounded-full bg-primary-600 px-4 py-2 text-xs font-medium text-white hover:bg-primary-700">
+            {{ next_lesson.title|truncate(40, true) }} →
+          </a>
+        {% else %}
+          <a href="{{ url_for('courses.course_learn', slug=course.slug) }}"
+             class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800">
+            ← К программе курса
+          </a>
+        {% endif %}
+      </div>
+
       <!-- Кнопка "урок пройден" -->
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 px-5 py-4 text-xs text-slate-100">
         <div class="max-w-md">
           <p class="font-medium text-slate-50 mb-1">
-            Отметить урок как пройденный
+            {% if is_completed %}Урок уже отмечен как пройденный{% else %}Отметить урок как пройденный{% endif %}
           </p>
           <p class="text-[11px] text-slate-300">
             Завершайте уроки по мере прохождения — это обновляет общий прогресс курса и открывает доступ к финальным тестам.
           </p>
         </div>
         <form method="post" action="{{ url_for('courses.complete_lesson', lesson_id=lesson.id) }}">
-          {{ csrf_token() }}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button
             type="submit"
-            class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-4 py-2 text-[11px] font-medium text-emerald-50 hover:bg-emerald-600">
-            ✅ Урок пройден
+            {% if is_completed %}disabled{% endif %}
+            class="inline-flex items-center gap-1 rounded-full px-4 py-2 text-[11px] font-medium
+                   {% if is_completed %}bg-slate-700 text-slate-300 cursor-default{% else %}bg-emerald-500 text-white hover:bg-emerald-600{% endif %}">
+            {% if is_completed %}✅ Пройден{% else %}Отметить как пройденный{% endif %}
           </button>
         </form>
       </div>
@@ -186,10 +275,6 @@
               <span class="font-medium text-slate-600">зачислены</span>
             {% endif %}
           </p>
-        {% else %}
-          <p class="text-[11px] text-slate-500">
-            Вы ещё не записаны на курс. Запишитесь, чтобы отслеживать прогресс и получать сертификат.
-          </p>
         {% endif %}
       </div>
 
@@ -198,7 +283,7 @@
         <p class="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
           Структура курса
         </p>
-        <div class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+        <div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
           {% for m in modules %}
             <div class="space-y-1">
               <p class="text-[11px] font-semibold text-slate-100">
@@ -208,12 +293,14 @@
                 <ul class="space-y-0.5">
                   {% for l in m.lessons|sort(attribute='order_index') %}
                     {% set is_current = (l.id == lesson.id) %}
+                    {% set is_done = l.id in (completed_lesson_ids or []) %}
                     <li>
                       <a href="{{ url_for('courses.lesson_view', slug=course.slug, lesson_id=l.id) }}"
-                         class="flex items-center gap-2 rounded-full px-2 py-1 text-[11px] 
+                         class="flex items-center gap-2 rounded-full px-2 py-1 text-[11px]
                                 {% if is_current %}bg-slate-800 text-white{% else %}text-slate-300 hover:bg-slate-800/70{% endif %}">
-                        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-500 text-[9px]">
-                          {{ loop.index }}
+                        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px]
+                                     {% if is_done %}bg-emerald-500 text-white{% else %}border border-slate-500{% endif %}">
+                          {% if is_done %}✓{% else %}{{ loop.index }}{% endif %}
                         </span>
                         <span class="line-clamp-1">
                           {{ l.title }}

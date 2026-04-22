@@ -250,12 +250,12 @@ class CertificateBranding(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     # Название компании на сертификате
-    company_name = db.Column(db.String(255), nullable=False, default='ИП "Illuminart"')
+    company_name = db.Column(db.String(255), nullable=False, default='Aksim Cources')
     # Подзаголовок / описание
     company_subtitle = db.Column(
         db.String(255),
         nullable=True,
-        default="Образовательная платформа Lerna",
+        default="Образовательная платформа Aksim Cources",
     )
 
     # Текст возле подписи

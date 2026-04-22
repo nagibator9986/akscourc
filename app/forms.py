@@ -1,4 +1,5 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed
 from wtforms import (
     StringField,
     PasswordField,
@@ -14,7 +15,17 @@ from wtforms.validators import (
     EqualTo,
     Length,
     Optional,
+    NumberRange,
 )
+
+
+ALLOWED_IMAGE = ["png", "jpg", "jpeg", "gif", "webp"]
+ALLOWED_VIDEO = ["mp4", "webm", "mov", "avi", "mkv"]
+ALLOWED_FILE = [
+    "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx",
+    "csv", "txt", "zip", "rar", "7z", "mp3", "wav", "ogg",
+    "png", "jpg", "jpeg", "gif", "webp",
+]
 
 
 # =========================
@@ -53,13 +64,17 @@ class CourseForm(FlaskForm):
     image_url = StringField("URL обложки (если без загрузки файла)", validators=[Optional()])
     hero_image_url = StringField("URL фонового изображения", validators=[Optional()])
 
+    estimated_duration_minutes = IntegerField(
+        "Ориентировочная продолжительность (минут)",
+        validators=[Optional(), NumberRange(min=0, max=10000)],
+    )
+
     requirements = TextAreaField("Требования к студенту", validators=[Optional()])
     outcomes = TextAreaField("Результаты обучения", validators=[Optional()])
 
     is_sequential = BooleanField("Проходить модули по порядку")
     is_published = BooleanField("Опубликован")
 
-    # тема подставляется в админке через .choices
     theme_id = SelectField("Тема оформления", coerce=int, validators=[Optional()])
 
     submit = SubmitField("Сохранить курс")
@@ -87,10 +102,10 @@ class LessonForm(FlaskForm):
 class TestForm(FlaskForm):
     title = StringField("Название теста", validators=[DataRequired()])
     description = TextAreaField("Описание", validators=[Optional()])
-    pass_score_percent = IntegerField("Проходной %", validators=[DataRequired()])
+    pass_score_percent = IntegerField("Проходной %", validators=[DataRequired(), NumberRange(min=1, max=100)])
     max_attempts = IntegerField(
         "Максимум попыток (0 или пусто — бесконечно)",
-        validators=[Optional()],
+        validators=[Optional(), NumberRange(min=0, max=100)],
     )
     submit = SubmitField("Сохранить тест")
 
@@ -105,7 +120,7 @@ class QuestionForm(FlaskForm):
         ],
         validators=[DataRequired()],
     )
-    points = IntegerField("Баллы за вопрос", validators=[DataRequired()])
+    points = IntegerField("Баллы за вопрос", validators=[DataRequired(), NumberRange(min=1, max=100)])
     submit = SubmitField("Сохранить вопрос")
 
 
@@ -131,16 +146,34 @@ class LessonBlockForm(FlaskForm):
     block_type = SelectField(
         "Тип блока",
         choices=[
-            ("text", "Текст"),
-            ("video", "Видео"),
-            ("image", "Картинка"),
-            ("file", "Документ/файл"),
-            ("quote", "Цитата"),
+            ("text", "📝 Текст"),
+            ("video", "🎬 Видео (ссылка или файл)"),
+            ("image", "🖼 Изображение"),
+            ("file", "📎 Файл / документ (PDF, DOCX, и др.)"),
+            ("quote", "❝ Цитата"),
         ],
         validators=[DataRequired()],
     )
     title = StringField("Заголовок блока", validators=[Optional()])
-    text_content = TextAreaField("Текст", validators=[Optional()])
-    video_url = StringField("Ссылка на видео (YouTube и т.п.)", validators=[Optional()])
-    order_index = IntegerField("Порядок", validators=[Optional()])
+    text_content = TextAreaField("Текст / цитата", validators=[Optional()])
+    video_url = StringField(
+        "Ссылка на видео (YouTube/Vimeo embed URL)",
+        validators=[Optional()],
+    )
+    alt_text = StringField("Альтернативный текст (для изображения)", validators=[Optional()])
+    order_index = IntegerField("Порядок", validators=[Optional(), NumberRange(min=0, max=999)])
+
+    image_upload = FileField(
+        "Загрузить изображение",
+        validators=[Optional(), FileAllowed(ALLOWED_IMAGE, "Разрешены: png, jpg, jpeg, gif, webp")],
+    )
+    video_upload = FileField(
+        "Загрузить видео-файл",
+        validators=[Optional(), FileAllowed(ALLOWED_VIDEO, "Разрешены: mp4, webm, mov, avi, mkv")],
+    )
+    file_upload = FileField(
+        "Загрузить документ / файл",
+        validators=[Optional(), FileAllowed(ALLOWED_FILE, "Разрешены документы, изображения, архивы и аудио")],
+    )
+
     submit = SubmitField("Сохранить блок")

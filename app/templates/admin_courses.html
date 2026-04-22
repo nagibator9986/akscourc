@@ -1,83 +1,93 @@
 {% extends "base.html" %}
 {% block title %}Курсы · Админка{% endblock %}
 {% block content %}
-<h1 class="mb-3 text-xl font-semibold text-slate-900">Курсы</h1>
+<div class="space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <div>
+      <h1 class="font-display text-xl font-bold text-slate-900">Курсы</h1>
+      <p class="text-xs text-slate-500">Управление курсами: структура, описание, темы оформления и тесты.</p>
+    </div>
+    <a href="{{ url_for('admin.course_create') }}" class="btn-brand">+ Создать курс</a>
+  </div>
 
-<div class="mb-4 flex items-center justify-between">
-  <p class="text-xs text-slate-500">
-    Управление курсами: структура, описание, темы оформления и тесты.
-  </p>
-  <a href="{{ url_for('admin.course_create') }}"
-     class="rounded-full bg-primary-600 px-4 py-2 text-xs font-medium text-white hover:bg-primary-700">
-    + Создать курс
-  </a>
-</div>
+  {% if courses %}
+    <div class="space-y-3">
+      {% for c in courses %}
+        <div class="rounded-3xl bg-white p-4 shadow-card ring-1 ring-slate-100">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold
+                  {% if c.is_published %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                  {% if c.is_published %}Опубликован{% else %}Черновик{% endif %}
+                </span>
+                {% if c.category %}
+                  <span class="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-medium text-primary-700">
+                    {{ c.category }}
+                  </span>
+                {% endif %}
+                <span class="rounded-full bg-slate-50 px-2.5 py-0.5 text-[10px] text-slate-500">
+                  {{ c.level or 'любой' }}
+                </span>
+              </div>
 
-{% if courses %}
-  <div class="space-y-3 text-xs">
-    {% for c in courses %}
-      <div class="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-        <div>
-          <p class="text-sm font-semibold text-slate-900">{{ c.title }}</p>
-          <p class="text-[11px] text-slate-500">
-            Slug: {{ c.slug }} · Категория: {{ c.category or 'нет' }} · Уровень: {{ c.level or 'любой' }}
-          </p>
-          <p class="text-[11px] text-slate-400 mt-1">
-            Структура:
-            <a class="underline" href="{{ url_for('admin.modules_list', course_id=c.id) }}">модули</a> ·
-            <a class="underline" href="{{ url_for('admin.course_tests', course_id=c.id) }}">финальные тесты</a>
-          </p>
-        </div>
-        <div class="flex flex-col items-end gap-2">
-          <span class="rounded-full bg-slate-50 px-3 py-1 text-[11px] text-slate-600">
-            {% if c.is_published %}Опубликован{% else %}Черновик{% endif %}
-          </span>
+              <p class="font-display text-sm font-semibold text-slate-900">{{ c.title }}</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">
+                Slug: <span class="font-mono">{{ c.slug }}</span>
+                {% if c.estimated_duration_minutes %}
+                  · ~{{ (c.estimated_duration_minutes // 60) or 1 }} ч обучения
+                {% endif %}
+              </p>
 
-          <div class="flex items-center gap-3">
-            <!-- Редактировать -->
-            <a href="{{ url_for('admin.course_edit', course_id=c.id) }}"
-               class="text-[11px] text-primary-600 hover:text-primary-700">
-              Редактировать →
-            </a>
+              <div class="mt-2 flex flex-wrap gap-3 text-[11px]">
+                <a class="underline text-primary-600 hover:text-primary-700"
+                   href="{{ url_for('admin.modules_list', course_id=c.id) }}">📚 модули ({{ c.modules|length }})</a>
+                <a class="underline text-primary-600 hover:text-primary-700"
+                   href="{{ url_for('admin.course_tests', course_id=c.id) }}">🧪 финальные тесты</a>
+                {% if c.is_published %}
+                  <a class="underline text-emerald-600 hover:text-emerald-700"
+                     href="{{ url_for('courses.course_detail', slug=c.slug) }}" target="_blank">👁 публично</a>
+                {% endif %}
+              </div>
+            </div>
 
-            <!-- Удалить -->
-            <form id="delete-course-form-{{ c.id }}"
-                  method="post"
-                  action="{{ url_for('admin.delete_course', course_id=c.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button
-                type="button"
-                class="text-[11px] text-red-500 hover:text-red-600 underline underline-offset-2"
-                data-course-id="{{ c.id }}"
-                data-course-title="{{ c.title|e }}"
-                onclick="confirmDeleteCourse(this)">
-                Удалить
-              </button>
-            </form>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <a href="{{ url_for('admin.course_edit', course_id=c.id) }}"
+                 class="rounded-full bg-primary-50 px-3 py-1.5 text-[11px] font-medium text-primary-700 hover:bg-primary-100">
+                Редактировать
+              </a>
+              <form id="delete-course-form-{{ c.id }}" method="post"
+                    action="{{ url_for('admin.delete_course', course_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="button"
+                        class="rounded-full bg-red-50 px-3 py-1.5 text-[11px] font-medium text-red-600 hover:bg-red-100"
+                        data-course-id="{{ c.id }}"
+                        data-course-title="{{ c.title|e }}"
+                        onclick="confirmDeleteCourse(this)">
+                  🗑 Удалить
+                </button>
+              </form>
+            </div>
           </div>
         </div>
-      </div>
-    {% endfor %}
-  </div>
-{% else %}
-  <p class="text-xs text-slate-500">Курсы ещё не созданы.</p>
-{% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
+      <p class="font-medium text-slate-700">Курсы ещё не созданы</p>
+      <p class="mt-1 text-xs text-slate-500">Создайте первый курс и наполните его модулями, уроками и тестами.</p>
+    </div>
+  {% endif %}
+</div>
 
 <script>
   function confirmDeleteCourse(buttonEl) {
     const courseId = buttonEl.getAttribute('data-course-id');
     const courseTitle = buttonEl.getAttribute('data-course-title');
-
-    const first = confirm(`Вы точно хотите удалить курс «${courseTitle}»?`);
-    if (!first) return;
-
-    const second = confirm(`Вы ТОЧНО-ТОЧНО хотите удалить данный курс?\nЭто действие нельзя будет отменить.`);
-    if (!second) return;
-
+    if (!confirm(`Удалить курс «${courseTitle}»?`)) return;
+    if (!confirm(`Подтвердите удаление: курс «${courseTitle}» и все его модули, уроки, блоки и тесты будут безвозвратно удалены.`)) return;
     const form = document.getElementById(`delete-course-form-${courseId}`);
-    if (form) {
-      form.submit();
-    }
+    if (form) form.submit();
   }
 </script>
 

@@ -2,8 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>{% block title %}Caspian College Lerna — Платформа курсов{% endblock %}</title>
+  <title>{% block title %}Aksim Cources — онлайн-платформа обучения{% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aksim Cources — современная платформа онлайн-обучения: курсы по ИИ и цифровым навыкам, тесты, сертификаты.">
+
+  <!-- Favicon (inline SVG) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%236366f1'/><stop offset='1' stop-color='%230ea5e9'/></linearGradient></defs><rect rx='22' width='100' height='100' fill='url(%23g)'/><text x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='54' font-weight='700' fill='white'>A</text></svg>">
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,59 +17,82 @@
         extend: {
           colors: {
             primary: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
+              50:  '#eef4ff',
+              100: '#dbe7ff',
+              200: '#bcd2ff',
+              300: '#8fb4ff',
+              400: '#608cff',
+              500: '#3f66f5',
+              600: '#2b4ae0',
+              700: '#223cb4',
+              800: '#1e3590',
+              900: '#1c2f73',
             },
-            accent: '#22c55e'
+            accent: {
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            brand: {
+              ink: '#0b1437',
+              sand: '#fafaff',
+            }
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif']
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            'glow': '0 20px 60px -20px rgba(63,102,245,0.35)',
+            'card': '0 10px 30px -12px rgba(15,23,42,0.10)',
+          },
+          backgroundImage: {
+            'brand-gradient': 'linear-gradient(135deg, #3f66f5 0%, #0ea5e9 100%)',
+            'brand-soft': 'linear-gradient(135deg, rgba(63,102,245,0.08) 0%, rgba(14,165,233,0.08) 100%)',
           }
         }
       }
     }
   </script>
-  <!-- Можно подключить шрифт Inter -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased">
+<body class="min-h-screen bg-brand-sand text-slate-900 font-sans antialiased">
+  <!-- Мягкий декоративный фон -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full bg-primary-200/40 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-40 h-[360px] w-[360px] rounded-full bg-accent-400/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/4 h-[320px] w-[320px] rounded-full bg-primary-100/50 blur-3xl"></div>
+  </div>
+
   <div class="flex min-h-screen flex-col">
     {% include 'navbar.html' %}
 
     <!-- Flash-сообщения -->
-    <div class="container mx-auto px-4 mt-4 space-y-2 max-w-5xl">
+    <div class="container mx-auto px-4 mt-4 space-y-2 max-w-6xl">
       {% with messages = get_flashed_messages(with_categories=True) %}
         {% if messages %}
           {% for category, msg in messages %}
-            {% set color = 'blue' %}
-            {% if category in ['success'] %}{% set color = 'green' %}{% endif %}
-            {% if category in ['danger', 'error'] %}{% set color = 'red' %}{% endif %}
-            {% if category in ['warning'] %}{% set color = 'yellow' %}{% endif %}
-            <div class="flex items-start gap-3 rounded-xl border border-{{ color }}-100 bg-{{ color }}-50 px-4 py-3 text-sm text-{{ color }}-800 shadow-sm">
+            {% set style = 'flash-info' %}
+            {% if category == 'success' %}{% set style = 'flash-success' %}{% endif %}
+            {% if category in ['danger', 'error'] %}{% set style = 'flash-danger' %}{% endif %}
+            {% if category == 'warning' %}{% set style = 'flash-warning' %}{% endif %}
+            <div class="flash {{ style }} flex items-start gap-3 rounded-2xl px-4 py-3 text-sm shadow-sm">
               <div class="mt-0.5">
-                {% if color == 'green' %}
-                  ✅
-                {% elif color == 'red' %}
-                  ⚠️
-                {% elif color == 'yellow' %}
-                  ⚡
-                {% else %}
-                  💬
-                {% endif %}
+                {% if style == 'flash-success' %}✅
+                {% elif style == 'flash-danger' %}⚠️
+                {% elif style == 'flash-warning' %}⚡
+                {% else %}💬{% endif %}
               </div>
-              <div class="flex-1">
-                {{ msg }}
-              </div>
+              <div class="flex-1">{{ msg }}</div>
               <button
                 type="button"
-                class="text-{{ color }}-400 hover:text-{{ color }}-600"
+                class="opacity-60 hover:opacity-100"
                 onclick="this.parentElement.remove()">
                 ✕
               </button>
@@ -81,14 +108,54 @@
       </div>
     </main>
 
-    <!-- футер -->
-    <footer class="border-t border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 text-xs text-slate-500">
-        <p>© {{ 2025 }} Caspian College Lerna — Платформа конструктор курсов.</p>
-        <p class="flex items-center gap-2">
-          <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-          <span>Онлайн · версия MVP</span>
-        </p>
+    <!-- Футер -->
+    <footer class="mt-10 border-t border-slate-200 bg-white/70 backdrop-blur">
+      <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="grid gap-6 md:grid-cols-3">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow">
+                <span class="font-display text-lg font-bold">A</span>
+              </div>
+              <div class="leading-tight">
+                <p class="font-display text-base font-bold text-slate-900">Aksim Cources</p>
+                <p class="text-[11px] text-slate-500">онлайн-платформа обучения</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 max-w-xs">
+              Учитесь в удобном темпе, развивайте навыки будущего и получайте персональные сертификаты по итогам курсов.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Разделы</p>
+            <ul class="space-y-1 text-xs text-slate-600">
+              <li><a class="hover:text-primary-600" href="{{ url_for('main.index') }}">Главная</a></li>
+              <li><a class="hover:text-primary-600" href="{{ url_for('main.courses_list') }}">Каталог курсов</a></li>
+              {% if current_user.is_authenticated %}
+                <li><a class="hover:text-primary-600" href="{{ url_for('courses.dashboard') }}">Личный кабинет</a></li>
+                <li><a class="hover:text-primary-600" href="{{ url_for('courses.certificates') }}">Мои сертификаты</a></li>
+              {% endif %}
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">О платформе</p>
+            <ul class="space-y-1 text-xs text-slate-600">
+              <li class="flex items-center gap-2">
+                <span class="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                Онлайн · работает 24/7
+              </li>
+              <li>Тестирование и отслеживание прогресса</li>
+              <li>Электронные сертификаты после курса</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
+          <p>© {{ 2026 }} Aksim Cources. Все права защищены.</p>
+          <p>Платформа конструктор онлайн-курсов</p>
+        </div>
       </div>
     </footer>
   </div>
